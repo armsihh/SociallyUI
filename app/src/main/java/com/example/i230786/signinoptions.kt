@@ -32,7 +32,7 @@ class signinoptions : AppCompatActivity() {
         }
 
         loginbtn.setOnClickListener {
-            var intent3 = Intent(this, home::class.java)
+            var intent3 = Intent(this, login::class.java)
             startActivity(intent3)
             finish()
         }
