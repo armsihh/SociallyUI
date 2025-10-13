@@ -1,22 +1,28 @@
 package com.example.i230786
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
+import android.util.Base64
 import android.widget.*
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.google.firebase.database.FirebaseDatabase
+import java.io.InputStream
 
 class createpost : AppCompatActivity() {
 
     private lateinit var imgPreview: ImageView
     private lateinit var galleryGrid: GridView
     private val imageList = ArrayList<Uri>()
+    private var selectedImageUri: Uri? = null
+    private val db = FirebaseDatabase.getInstance().getReference("posts")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,11 +35,16 @@ class createpost : AppCompatActivity() {
         val cancel = findViewById<TextView>(R.id.cancelbtn)
         val next = findViewById<TextView>(R.id.nextbtn)
 
-        cancel.setOnClickListener{
-            finish()
-        }
-        next.setOnClickListener{
-            finish() //should also add post to recycler view on account page
+        cancel.setOnClickListener { finish() }
+
+        next.setOnClickListener {
+            if (selectedImageUri != null) {
+                uploadImageToFirebase(selectedImageUri!!)
+            } else {
+                Toast.makeText(this, "Select an image first", Toast.LENGTH_SHORT).show()
+            }
+
+
         }
 
         checkPermissionAndLoadImages()
@@ -53,11 +64,7 @@ class createpost : AppCompatActivity() {
         }
     }
 
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == 100 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
             loadGalleryImages()
@@ -100,8 +107,26 @@ class createpost : AppCompatActivity() {
         galleryGrid.adapter = adapter
 
         galleryGrid.setOnItemClickListener { _, _, position, _ ->
-            val uri = imageList[position]
-            imgPreview.setImageURI(uri)
+            selectedImageUri = imageList[position]
+            imgPreview.setImageURI(selectedImageUri)
+        }
+    }
+
+    private fun uploadImageToFirebase(uri: Uri) {
+        val inputStream: InputStream? = contentResolver.openInputStream(uri)
+        val bytes = inputStream?.readBytes()
+        inputStream?.close()
+
+        if (bytes != null) {
+            val encodedImage = Base64.encodeToString(bytes, Base64.DEFAULT)
+            val postId = db.push().key!!
+            val post = Post(encodedImage)
+            db.child(postId).setValue(post).addOnSuccessListener {
+                Toast.makeText(this, "Post uploaded!", Toast.LENGTH_SHORT).show()
+                finish()
+            }.addOnFailureListener {
+                Toast.makeText(this, "Upload failed", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 }

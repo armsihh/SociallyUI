@@ -635,13 +635,13 @@
                 </GridLayout>
 -->
                 <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/posts"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:id="@+id/posts"
                     android:padding="2dp"
-                    >
+                    android:clipToPadding="false"
+                    android:scrollbars="none" />
 
-                </androidx.recyclerview.widget.RecyclerView>
 
 
             </LinearLayout>
