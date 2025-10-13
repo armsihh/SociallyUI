@@ -520,6 +520,7 @@
                 </LinearLayout>
 
                 <!--posts-->
+<!--
                 <GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -632,6 +633,16 @@
 
 
                 </GridLayout>
+-->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/posts"
+                    android:padding="2dp"
+                    >
+
+                </androidx.recyclerview.widget.RecyclerView>
+
 
             </LinearLayout>
         </ScrollView>
